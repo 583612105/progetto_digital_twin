@@ -1,0 +1,60 @@
+{
+    "name": "BoardGame Milano - POS Bridge Template",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "pos-webhook",
+                "options": {}
+            },
+            "name": "POS_Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "table": "inventory",
+                "columns": "stock_quantity",
+                "filters": {
+                    "equal": [
+                        {
+                            "column": "sku",
+                            "value": "={{$node[\"POS_Webhook\"].json[\"sku\"]}}"
+                        }
+                    ]
+                },
+                "updateValues": {
+                    "values": [
+                        {
+                            "column": "stock_quantity",
+                            "value": "={{$node[\"POS_Webhook\"].json[\"new_quantity\"]}}"
+                        }
+                    ]
+                }
+            },
+            "name": "Supabase_Update",
+            "type": "n8n-nodes-base.supabase",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "POS_Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Supabase_Update",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

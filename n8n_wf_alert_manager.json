@@ -1,0 +1,103 @@
+{
+    "name": "BoardGame Milano - Alert Manager",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "anomaly-alert",
+                "options": {}
+            },
+            "name": "Webhook_Receiver",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{ $json.body?.severity || $json.body?.status || $json.severity || $json.status }}",
+                            "value2": "CRITICAL"
+                        }
+                    ]
+                }
+            },
+            "name": "Is_Critical?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "TUO_CHAT_ID",
+                "text": "=🚨 *ALLERTA CRITICA - BoardGame Milano*\n\n🔖 Tipo: `{{ $json.body?.alert_type || $json.body?.tag || $json.alert_type || $json.tag }}`\n⚠️ Severità: `{{ $json.body?.severity || $json.body?.status || $json.severity || $json.status }}`\n📝 Dettagli: {{ $json.body?.details || $json.body?.message || $json.details || $json.message }}\n🕐 Inattività: {{ $json.body?.inactivity_hours || \"N/A\" }} ore",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "name": "Telegram_Notify",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                650,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "TUO_CHAT_ID",
+                "text": "=⚠️ *AVVISO - BoardGame Milano*\n\n🔖 Tipo: `{{ $json.body?.alert_type || $json.body?.tag || $json.alert_type || $json.tag }}`\n⚠️ Severità: `{{ $json.body?.severity || $json.body?.status || $json.severity || $json.status }}`\n📝 Dettagli: {{ $json.body?.details || $json.body?.message || $json.details || $json.message }}`",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "name": "Telegram_Warning",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                650,
+                420
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook_Receiver": {
+            "main": [
+                [
+                    {
+                        "node": "Is_Critical?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Is_Critical?": {
+            "main": [
+                [
+                    {
+                        "node": "Telegram_Notify",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Telegram_Warning",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {}
+}

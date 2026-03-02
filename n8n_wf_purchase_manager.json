@@ -1,0 +1,47 @@
+{
+    "name": "BoardGame Milano - Purchase Manager",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "purchase-suggestions",
+                "options": {}
+            },
+            "name": "Webhook_Purchase",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "TUO_CHAT_ID",
+                "text": "={{$json.report}}",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "name": "Telegram_Purchase_Alert",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook_Purchase": {
+            "main": [
+                [
+                    {
+                        "node": "Telegram_Purchase_Alert",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

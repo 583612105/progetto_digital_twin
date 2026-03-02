@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Configuration & Secrets
+.env
+.env.backup
+credentials.json
+
+# IDEs
+.vscode/
+.idea/
+
+# Database / Temp
+*.db
+*.log
+tmp/
+Copia*.*

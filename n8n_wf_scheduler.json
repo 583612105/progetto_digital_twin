@@ -1,0 +1,88 @@
+{
+    "name": "BoardGame Milano - Scheduler",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "hours"
+                        }
+                    ]
+                }
+            },
+            "name": "Hourly_Check",
+            "type": "n8n-nodes-base.schedule",
+            "typeVersion": 1,
+            "position": [
+                250,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "days",
+                            "hours": 3
+                        }
+                    ]
+                }
+            },
+            "name": "Daily_Night_Task",
+            "type": "n8n-nodes-base.schedule",
+            "typeVersion": 1,
+            "position": [
+                250,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "command": "python orchestrator.py --hourly"
+            },
+            "name": "Run_Hourly",
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                450,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "command": "python orchestrator.py --daily"
+            },
+            "name": "Run_Daily",
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                450,
+                400
+            ]
+        }
+    ],
+    "connections": {
+        "Hourly_Check": {
+            "main": [
+                [
+                    {
+                        "node": "Run_Hourly",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Daily_Night_Task": {
+            "main": [
+                [
+                    {
+                        "node": "Run_Daily",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

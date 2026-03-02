@@ -1,0 +1,47 @@
+{
+    "name": "BoardGame Milano - Marketing Engine",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "marketing-trigger",
+                "options": {}
+            },
+            "name": "Webhook_Marketing",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "fromEmail": "digitaltwin@boardgamemilano.it",
+                "toEmail": "clienti-fedeli@example.com",
+                "subject": "🎲 Domani c'è posto! Sconto speciale per te",
+                "html": "=<h1>Ciao Giocatore!</h1>\n<p>Il nostro Gemello Digitale ci dice che domani abbiamo ancora dei tavoli liberi.</p>\n<p>Usa il codice <b>{{$node[\"Webhook_Marketing\"].json[\"suggested_discount_code\"]}}</b> per avere il 20% di sconto sulla prenotazione!</p>\n<p>Ti aspettiamo!</p>",
+                "options": {}
+            },
+            "name": "Email_Promo",
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook_Marketing": {
+            "main": [
+                [
+                    {
+                        "node": "Email_Promo",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

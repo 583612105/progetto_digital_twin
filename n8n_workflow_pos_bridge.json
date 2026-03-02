@@ -1,0 +1,124 @@
+{
+  "name": "POS_Bridge_BoardGame_Milano",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pos-sale",
+        "options": {}
+      },
+      "id": "e7c2a5e4-7d5c-4d8e-9c1a-2b3c4d5e6f7a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "table": "inventory",
+        "filters": {
+          "conditions": [
+            {
+              "column": "sku",
+              "value": "={{ $node[\"Webhook\"].json[\"body\"][\"sku\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-e5f6-4a5b-8c9d-d1e2f3a4b5c6",
+      "name": "Get_Stock_Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n Code Node: BoardGame Milano Stock Validation\n */\n\nconst webhookBody = $node[\"Webhook\"].json.body;\nconst supabaseData = $node[\"Get_Stock_Supabase\"].json;\n\nconst sku = webhookBody.sku;\nconst requestedQty = parseInt(webhookBody.quantity);\nconst currentStock = parseInt(supabaseData.stock_quantity);\n\nif (isNaN(currentStock)) {\n    throw new Error(`SKU ${sku} non trovato nell'inventario.`);\n}\n\nif (currentStock >= requestedQty) {\n    const newStock = currentStock - requestedQty;\n    return {\n        sku: sku,\n        sale_status: \"validated\",\n        previous_stock: currentStock,\n        requested_qty: requestedQty,\n        new_stock_value: newStock,\n        can_update_supabase: true\n    };\n} else {\n    throw new Error(`ATTENZIONE: Stock insufficiente per ${sku}. Mancano ${requestedQty - currentStock} unità.`);\n}"
+      },
+      "id": "f2g3h4i5-j6k7-4l8m-9n0o-p1q2r3s4t5u6",
+      "name": "Validation_Stock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "inventory",
+        "updateKey": "sku",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stock_quantity": "={{ $node[\"Validation_Stock\"].json[\"new_stock_value\"] }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "v1w2x3y4-z5a6-4b7c-8d9e-0f1g2h3i4j5k",
+      "name": "Update_Stock_Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get_Stock_Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Stock_Supabase": {
+      "main": [
+        [
+          {
+            "node": "Validation_Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation_Stock": {
+      "main": [
+        [
+          {
+            "node": "Update_Stock_Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {}
+}
