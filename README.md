@@ -1,6 +1,6 @@
 # 🧩 BoardGame Milano: Digital Twin
 
-[![Project Status: Alpha](https://img.shields.io/badge/Status-Project_Replication-blue.svg)](https://github.com/ludom/boardgame-milano-twin)
+[![Project Status: Alpha](https://img.shields.io/badge/Status-Project_Replication-blue.svg)](https://github.com/583612105/progetto_digital_twin)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > Un "Operational Twin" avanzato per la gestione intelligente di un negozio di giochi da tavolo a Milano.
@@ -54,8 +54,8 @@ graph TD
 
 1. **Clona il repo:**
    ```bash
-   git clone https://github.com/tuo-user/digital-twin-milano.git
-   cd digital-twin-milano
+   git clone https://github.com/583612105/progetto_digital_twin.git
+   cd progetto_digital_twin
    ```
 
 2. **Configura l'ambiente:**
