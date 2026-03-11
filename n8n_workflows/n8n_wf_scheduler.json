@@ -1,88 +1,182 @@
 {
-    "name": "BoardGame Milano - Scheduler",
-    "nodes": [
-        {
-            "parameters": {
-                "rule": {
-                    "interval": [
-                        {
-                            "field": "hours"
-                        }
-                    ]
-                }
-            },
-            "name": "Hourly_Check",
-            "type": "n8n-nodes-base.schedule",
-            "typeVersion": 1,
-            "position": [
-                250,
-                200
-            ]
-        },
-        {
-            "parameters": {
-                "rule": {
-                    "interval": [
-                        {
-                            "field": "days",
-                            "hours": 3
-                        }
-                    ]
-                }
-            },
-            "name": "Daily_Night_Task",
-            "type": "n8n-nodes-base.schedule",
-            "typeVersion": 1,
-            "position": [
-                250,
-                400
-            ]
-        },
-        {
-            "parameters": {
-                "command": "python orchestrator.py --hourly"
-            },
-            "name": "Run_Hourly",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                450,
-                200
-            ]
-        },
-        {
-            "parameters": {
-                "command": "python orchestrator.py --daily"
-            },
-            "name": "Run_Daily",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                450,
-                400
-            ]
+  "name": "BoardGame Milano - Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
         }
-    ],
-    "connections": {
-        "Hourly_Check": {
-            "main": [
-                [
-                    {
-                        "node": "Run_Hourly",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Daily_Night_Task": {
-            "main": [
-                [
-                    {
-                        "node": "Run_Daily",
-                        "index": 0
-                    }
-                ]
-            ]
+      },
+      "name": "Hourly_Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 3
+            }
+          ]
         }
+      },
+      "name": "Daily_Night_Task",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/anomaly-alert",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "tag",
+              "value": "SYSTEM_OFFLINE"
+            },
+            {
+              "name": "status",
+              "value": "CRITICAL"
+            },
+            {
+              "name": "severity",
+              "value": "CRITICAL"
+            },
+            {
+              "name": "alert_type",
+              "value": "SCHEDULED_HEALTH_CHECK"
+            },
+            {
+              "name": "details",
+              "value": "Controllo automatico orario: verifica sincronizzazione POS e dati inventario."
+            },
+            {
+              "name": "trigger",
+              "value": "scheduler_hourly"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Trigger_Health_Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/purchase-suggestions",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "trigger",
+              "value": "scheduler_daily"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}"
+            },
+            {
+              "name": "note",
+              "value": "Report automatico notte - generato dallo Scheduler"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Trigger_Purchase_Advisor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/marketing-trigger",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "tag",
+              "value": "LOW_OCCUPANCY"
+            },
+            {
+              "name": "trigger",
+              "value": "scheduler_daily"
+            },
+            {
+              "name": "suggested_discount_code",
+              "value": "NOTTE_GIOCO"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Trigger_Occupancy_Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        480,
+        500
+      ]
     }
+  ],
+  "connections": {
+    "Hourly_Check": {
+      "main": [
+        [
+          {
+            "node": "Trigger_Health_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily_Night_Task": {
+      "main": [
+        [
+          {
+            "node": "Trigger_Purchase_Advisor",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Trigger_Occupancy_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {}
 }

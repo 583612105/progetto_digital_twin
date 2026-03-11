@@ -41,9 +41,9 @@ Per rendere il sistema autonomo al 100%, sono necessari **5 workflow chiave** su
 ### 5. The Scheduler (Il Regista)
 - **Trigger**: Nodo **Schedule** (Cron).
 - **Pianificazioni**:
-    - **Ogni ora**: Esegue comando SSH/Exec `python orchestrator.py --hourly`.
-    - **Ogni giorno (03:00)**: Esegue comando SSH/Exec `python orchestrator.py --daily`.
-- **Azione**: Mantiene i dati analitici freschi e controlla la salute del sistema mentre il negozio dorme.
+    - **Ogni ora**: Triggera il webhook di **Alert Manager** (salute sistema).
+    - **Ogni giorno (03:00)**: Triggera i webhook di **Purchase Manager** e **Marketing Engine**.
+- **Azione**: Assicura che i controlli di integrità e le operazioni di business (marketing e acquisti) vengano eseguiti periodicamente senza intervento manuale.
 
 ---
 
